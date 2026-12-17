@@ -1,39 +1,67 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://www.saeidiqbal.com/</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://www.saeidiqbal.com/assets/photos/01-hero-saeid-suit.webp</image:loc>
+      <image:title>Saeid Iqbal — Video Editor, Digital Marketer, SEO Expert, Web Designer and E-commerce Consultant in Dhaka, Bangladesh</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.saeidiqbal.com/assets/photos/og-saeid-iqbal.jpg</image:loc>
+      <image:title>Saeid Iqbal, digital business and technology professional in Dhaka, Bangladesh</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://www.saeidiqbal.com/video-editing-service/</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.saeidiqbal.com/assets/photos/saeid-video-editor.webp</image:loc>
+      <image:title>Saeid Iqbal, video editor in Bangladesh</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://www.saeidiqbal.com/digital-marketing-service/</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.saeidiqbal.com/assets/photos/saeid-digital-marketer-dhaka.webp</image:loc>
+      <image:title>Saeid Iqbal, digital marketer in Dhaka, Bangladesh</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://www.saeidiqbal.com/seo-service/</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.saeidiqbal.com/assets/photos/saeid-seo-expert-dhaka.webp</image:loc>
+      <image:title>Saeid Iqbal, SEO expert in Dhaka, Bangladesh</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://www.saeidiqbal.com/web-design-service/</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.saeidiqbal.com/assets/photos/10-portrait-navy-polo.webp</image:loc>
+      <image:title>Saeid Iqbal, web designer in Bangladesh</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://www.saeidiqbal.com/ecommerce-consultant/</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.saeidiqbal.com/assets/photos/04-at-desk-office.webp</image:loc>
+      <image:title>Saeid Iqbal, e-commerce consultant in Bangladesh</image:title>
+    </image:image>
   </url>
 </urlset>
