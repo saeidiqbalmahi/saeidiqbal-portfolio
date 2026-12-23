@@ -100,4 +100,22 @@
       <image:title>Saeid Iqbal, e-commerce consultant in Bangladesh</image:title>
     </image:image>
   </url>
+  <url>
+    <loc>https://www.saeidiqbal.com/privacy-policy/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://www.saeidiqbal.com/cookie-policy/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://www.saeidiqbal.com/terms/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
 </urlset>
