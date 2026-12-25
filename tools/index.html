@@ -95,6 +95,23 @@ footer a{margin:0 8px}
 .cvcontact{font-size:13px;opacity:.95;padding:3px 0;word-break:break-word}
 .cvmain{padding:30px 34px}
 @media(max-width:640px){.cvside-wrap{grid-template-columns:1fr}.cvprevwrap{position:static}}
+.invhead{color:#fff;padding:30px 36px;display:flex;justify-content:space-between;gap:20px;align-items:flex-start}
+.invshop{display:flex;gap:16px;align-items:center}.invshop img{width:64px;height:64px;object-fit:contain;background:#fff;border-radius:12px;padding:6px}
+.invshop h3{margin:0;font-size:25px}.invmeta{opacity:.92;font-size:13px}
+.invtitle{text-align:right}.invtitle div{font-size:30px;font-weight:800;letter-spacing:.06em}.invtitle span{opacity:.92}
+.invbody{padding:28px 36px 34px}
+.invrow2{display:flex;justify-content:space-between;gap:20px;margin-bottom:22px}
+.invbody h5{margin:0 0 6px;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.invtable{width:100%;border-collapse:collapse}
+.invtable th{color:#fff;text-align:left;padding:11px 14px;font-size:13px;letter-spacing:.04em}
+.invtable td{padding:12px 14px;border-bottom:1px solid #e7e0d1}
+.invtable .r,.invrow2 .r{text-align:right}
+.invtotals{margin:18px 0 0 auto;max-width:320px}
+.invtotals div{display:flex;justify-content:space-between;padding:6px 0;color:#3d4754}
+.invtotals .grand{border-top:3px solid;margin-top:8px;padding-top:12px;font-size:19px;color:#1c2733}
+.invnotes{margin-top:26px}.invnotes p{color:#3d4754;margin:0}
+.invfoot{margin-top:34px;text-align:center;color:#6b7684;font-size:13px}
+@media print{body.print-inv #invprint,body.print-inv #invprint *{visibility:visible}body.print-inv #invprint{position:absolute;inset:0;box-shadow:none;border:0}}
 @media print{body *{visibility:hidden}#printarea,#printarea *{visibility:visible}#printarea{position:absolute;inset:0}.cvprev{box-shadow:none;border:0}}
 </style>
 </head>
@@ -141,14 +158,46 @@ const TOOLS=[
 <label>Ki likhben / kon link?</label><input id="q_text" placeholder="https://www.facebook.com/yourpage">
 <button class="btn" onclick="makeQr()">QR banan</button><div id="qrbox"></div>
 <button class="btn ghost" id="q_dl" style="display:none" onclick="dlQr()">QR download korun</button>`},
-{cat:'Business',id:'invoice',name:'Invoice Maker',sub:'Sundor invoice baniye print / PDF save korun.',html:`
-<div class="grid2"><div><label>Apnar business-er nam</label><input id="i_shop" placeholder="My Shop"></div>
-<div><label>Customer-er nam</label><input id="i_cust" placeholder="Customer name"></div>
-<div><label>Product</label><input id="i_item" placeholder="T-shirt"></div>
-<div><label>Dam (৳)</label><input id="i_price" type="number" placeholder="850"></div>
-<div><label>Poriman</label><input id="i_qty" type="number" value="1"></div>
-<div><label>Delivery charge (৳)</label><input id="i_del" type="number" value="0"></div></div>
-<button class="btn" onclick="makeInvoice()">Invoice banan</button><div class="out" id="i_out"></div>`},
+{cat:'Business',id:'invoice',name:'Invoice Maker',sub:'Professional invoice banan — logo, item list, tax/discount shoho live A4 preview, PDF download. Ekdom free.',html:`
+<div class="cvwrap">
+<div class="cvform">
+ <div class="cvcard"><h3>Your business</h3>
+  <div class="cvphoto-row">
+   <div class="cvphoto" id="i_logobox" onclick="document.getElementById('i_logo').click()"><span>＋<br>Logo</span></div>
+   <input id="i_logo" type="file" accept="image/*" style="display:none" onchange="invLogo(this)">
+   <div style="flex:1"><label>Business name</label><input id="i_shop" placeholder="Marks Avenue" oninput="invRender()">
+   <label>Address</label><input id="i_saddr" placeholder="Dhaka, Bangladesh" oninput="invRender()">
+   <div class="grid2"><div><label>Phone</label><input id="i_sphone" placeholder="01XXXXXXXXX" oninput="invRender()"></div>
+   <div><label>Email</label><input id="i_semail" placeholder="shop@email.com" oninput="invRender()"></div></div></div>
+  </div>
+ </div>
+ <div class="cvcard"><h3>Customer</h3>
+  <label>Customer name</label><input id="i_cust" placeholder="Customer name" oninput="invRender()">
+  <label>Customer address / phone</label><input id="i_caddr" placeholder="Address, phone" oninput="invRender()">
+ </div>
+ <div class="cvcard"><h3>Invoice details</h3>
+  <div class="grid2"><div><label>Invoice no</label><input id="i_no" value="INV-001" oninput="invRender()"></div>
+  <div><label>Currency</label><select id="i_cur" onchange="invRender()"><option value="৳">৳ Taka</option><option value="$">$ Dollar</option><option value="₹">₹ Rupee</option></select></div>
+  <div><label>Invoice date</label><input id="i_date" type="date" oninput="invRender()"></div>
+  <div><label>Due date</label><input id="i_due" type="date" oninput="invRender()"></div></div>
+ </div>
+ <div class="cvcard"><h3>Items</h3><div id="i_itemlist"></div>
+  <button class="btn ghost" onclick="invAdd()">＋ Add item</button></div>
+ <div class="cvcard"><h3>Totals</h3>
+  <div class="grid2"><div><label>Discount (%)</label><input id="i_disc" type="number" value="0" oninput="invRender()"></div>
+  <div><label>Tax / VAT (%)</label><input id="i_tax" type="number" value="0" oninput="invRender()"></div>
+  <div><label>Delivery charge</label><input id="i_del" type="number" value="0" oninput="invRender()"></div>
+  <div><label>Paid amount</label><input id="i_paid" type="number" value="0" oninput="invRender()"></div></div>
+  <label>Notes / payment info</label>
+  <textarea id="i_notes" rows="2" placeholder="bKash: 01XXXXXXXXX · Dhonnobad!" oninput="invRender()"></textarea>
+  <label>Colour</label><div class="swatches" id="i_sw"></div>
+ </div>
+ <button class="btn" style="width:100%;padding:16px;font-size:17px" onclick="invPrint()">⬇ Download Invoice (PDF)</button>
+ <p class="note">Print window khulle Destination-e "Save as PDF" select korun.</p>
+</div>
+<div class="cvprevwrap"><div class="cvprev" id="invprint"></div></div>
+</div>`},
+
 {cat:'Business',id:'cv',name:'CV Maker',sub:'Professional CV banan — photo, template design, live A4 preview, PDF download. Ekdom free, kono sign-up nai.',html:`
 <div class="cvwrap">
 <div class="cvform">
@@ -234,7 +283,7 @@ TOOLS.forEach((t,i)=>{
 function show(id){document.querySelectorAll('.tool').forEach(e=>e.classList.remove('on'));
  document.querySelectorAll('.tbtn').forEach(e=>e.classList.remove('on'));
  $('tool_'+id).classList.add('on');$('btn_'+id).classList.add('on');
- if(id==='cv')cvInit();if(innerWidth<821)panel.scrollIntoView({behavior:'smooth'});}
+ if(id==='cv')cvInit();if(id==='invoice')invInit();if(innerWidth<821)panel.scrollIntoView({behavior:'smooth'});}
 
 function calcProfit(){const per=num('p_sell')-num('p_cost')-num('p_del'),q=num('p_qty')||1;
  $('p_out').innerHTML='Proti product-e labh: <b>'+tk(per)+'</b><br>'+q+' ta bikri hole mot labh: <b>'+tk(per*q)+'</b>'+
@@ -249,20 +298,54 @@ function makeQr(){$('qrbox').innerHTML='';new QRCode($('qrbox'),{text:$('q_text'
  $('q_dl').style.display='inline-block';}
 function dlQr(){const c=$('qrbox').querySelector('canvas');if(!c)return;
  const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='qr-code.png';a.click();}
-function makeInvoice(){const total=num('i_price')*(num('i_qty')||1)+num('i_del');
- $('i_out').innerHTML='<div id="printarea"><h3 style="margin:0">'+($('i_shop').value||'Invoice')+'</h3>'+
- 'Customer: '+$('i_cust').value+'<br>'+$('i_item').value+' × '+(num('i_qty')||1)+' = '+tk(num('i_price')*(num('i_qty')||1))+
- '<br>Delivery: '+tk(num('i_del'))+'<br><b>Mot: '+tk(total)+'</b></div>'+
- '<button class="btn ghost" onclick="window.print()">Print / PDF save</button>';}
-let cvColor='#2E5987',cvPhotoUrl='',cvTpl='curve';
-const CV_COLORS=['#2E5987','#0C5B4F','#131A22','#7A3B2E','#5B4A8A','#B7791F','#8A2E4F'];
-const CV_TPLS=[['curve','Curve'],['sidebar','Sidebar'],['classic','Classic'],['minimal','Minimal']];
-let cvData={exp:[{a:'',b:'',c:'',d:'',e:''}],edu:[{a:'',b:'',c:'',d:''}],skill:[{a:'',b:4}],lang:[{a:'Bangla',b:'Native'},{a:'English',b:'Fluent'}]};
-const CV_FIELDS={
- exp:[['a','Job title','General Manager'],['b','Company','Marks Avenue'],['c','Start','Mar 2026'],['d','End','Present'],['e','Description','Ki kaj korten, ki result esheche...']],
- edu:[['a','Degree','BA in Journalism'],['b','Institution','ADUST'],['c','Start','2024'],['d','End','2028']],
- skill:[['a','Skill','Video Editing']],
- lang:[['a','Language','Bangla'],['b','Level','Native / Fluent / Basic']]};
+let invColor='#714B67',invLogoUrl='';
+let invItems=[{name:'',qty:1,price:0}];
+const INV_COLORS=['#714B67','#0C5B4F','#2E5987','#131A22','#7A3B2E','#B7791F'];
+function invInit(){const sw=$('i_sw');if(!sw||sw.children.length)return;
+ INV_COLORS.forEach(c=>{const d=document.createElement('div');d.className='sw'+(c===invColor?' on':'');
+  d.style.background=c;d.onclick=()=>{invColor=c;sw.querySelectorAll('.sw').forEach(e=>e.classList.remove('on'));d.classList.add('on');invRender();};
+  sw.appendChild(d);});
+ if(!$('i_date').value)$('i_date').value=new Date().toISOString().slice(0,10);
+ invList();invRender();}
+function invList(){const box=$('i_itemlist');box.innerHTML='';
+ invItems.forEach((it,i)=>{const d=document.createElement('div');d.className='cventry';
+  d.innerHTML='<label>Item / product</label><input value="'+esc(it.name)+'" placeholder="Premium T-shirt" oninput="invSet('+i+',\'name\',this.value)">'+
+  '<div class="grid2"><div><label>Quantity</label><input type="number" value="'+it.qty+'" oninput="invSet('+i+',\'qty\',this.value)"></div>'+
+  '<div><label>Unit price</label><input type="number" value="'+it.price+'" oninput="invSet('+i+',\'price\',this.value)"></div></div>'+
+  '<button class="cvdel" onclick="invDel('+i+')">✕ Remove</button>';
+  box.appendChild(d);});}
+function invSet(i,k,v){invItems[i][k]=v;invRender();}
+function invAdd(){invItems.push({name:'',qty:1,price:0});invList();invRender();}
+function invDel(i){invItems.splice(i,1);if(!invItems.length)invItems=[{name:'',qty:1,price:0}];invList();invRender();}
+function invLogo(inp){const f=inp.files[0];if(!f)return;invLogoUrl=URL.createObjectURL(f);
+ $('i_logobox').innerHTML='<img src="'+invLogoUrl+'">';invRender();}
+function invRender(){const p=$('invprint');if(!p)return;const C=invColor,cur=$('i_cur').value;
+ const money=n=>cur+Math.round(n).toLocaleString('en-IN');
+ const sub=invItems.reduce((t,it)=>t+(parseFloat(it.qty)||0)*(parseFloat(it.price)||0),0);
+ const disc=sub*(num('i_disc')/100),tax=(sub-disc)*(num('i_tax')/100);
+ const total=sub-disc+tax+num('i_del'),due=total-num('i_paid');
+ const rows=invItems.filter(it=>it.name||it.price).map(it=>'<tr><td>'+esc(it.name)+'</td><td class="r">'+(it.qty||0)+'</td><td class="r">'+money(parseFloat(it.price)||0)+'</td><td class="r"><b>'+money((parseFloat(it.qty)||0)*(parseFloat(it.price)||0))+'</b></td></tr>').join('');
+ p.innerHTML='<div class="invhead" style="background:'+C+'"><div class="invshop">'+
+  (invLogoUrl?'<img src="'+invLogoUrl+'">':'')+'<div><h3>'+esc($('i_shop').value||'Your Business')+'</h3>'+
+  '<div class="invmeta">'+[ $('i_saddr').value,$('i_sphone').value,$('i_semail').value].filter(Boolean).map(esc).join('<br>')+'</div></div></div>'+
+  '<div class="invtitle"><div>INVOICE</div><span>'+esc($('i_no').value)+'</span></div></div>'+
+  '<div class="invbody"><div class="invrow2"><div><h5 style="color:'+C+'">Bill To</h5><b>'+esc($('i_cust').value||'Customer')+'</b><div class="meta">'+esc($('i_caddr').value)+'</div></div>'+
+  '<div class="r"><div class="meta">Invoice date</div><b>'+esc($('i_date').value)+'</b>'+
+  ($('i_due').value?'<div class="meta" style="margin-top:8px">Due date</div><b>'+esc($('i_due').value)+'</b>':'')+'</div></div>'+
+  '<table class="invtable"><thead><tr style="background:'+C+'"><th>Description</th><th class="r">Qty</th><th class="r">Unit Price</th><th class="r">Amount</th></tr></thead><tbody>'+
+  (rows||'<tr><td colspan="4" class="cvempty">Baam side-e item add korun.</td></tr>')+'</tbody></table>'+
+  '<div class="invtotals">'+
+  '<div><span>Subtotal</span><b>'+money(sub)+'</b></div>'+
+  (disc?'<div><span>Discount ('+num('i_disc')+'%)</span><b>- '+money(disc)+'</b></div>':'')+
+  (tax?'<div><span>Tax / VAT ('+num('i_tax')+'%)</span><b>'+money(tax)+'</b></div>':'')+
+  (num('i_del')?'<div><span>Delivery</span><b>'+money(num('i_del'))+'</b></div>':'')+
+  '<div class="grand" style="border-color:'+C+'"><span>Total</span><b style="color:'+C+'">'+money(total)+'</b></div>'+
+  (num('i_paid')?'<div><span>Paid</span><b>'+money(num('i_paid'))+'</b></div><div><span>Due</span><b>'+money(due)+'</b></div>':'')+
+  '</div>'+
+  ($('i_notes').value?'<div class="invnotes"><h5 style="color:'+C+'">Notes</h5><p>'+esc($('i_notes').value)+'</p></div>':'')+
+  '<div class="invfoot">Thank you for your business!</div></div>';}
+function invPrint(){invRender();document.body.classList.add('print-inv');window.print();
+ setTimeout(()=>document.body.classList.remove('print-inv'),500);}
 function cvInit(){const sw=$('c_sw'),tp=$('c_tpl');if(!sw||sw.children.length)return;
  CV_COLORS.forEach(c=>{const d=document.createElement('div');d.className='sw'+(c===cvColor?' on':'');
   d.style.background=c;d.onclick=()=>{cvColor=c;sw.querySelectorAll('.sw').forEach(e=>e.classList.remove('on'));d.classList.add('on');cvRender();};
