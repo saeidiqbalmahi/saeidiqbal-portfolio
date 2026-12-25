@@ -220,6 +220,7 @@ const TOOLS=[
   <label>Colour</label><div class="swatches" id="i_sw"></div>
  </div>
  <button class="btn" style="width:100%;padding:16px;font-size:17px" onclick="invPrint(this)">⬇ Download Invoice (PDF)</button>
+ <p class="note">Print window khulle Destination-e "Save as PDF" select korun.</p>
 </div>
 <div class="cvprevwrap"><div class="cvprev" id="invprint"></div></div>
 </div>`},
@@ -261,6 +262,7 @@ const TOOLS=[
   <label>Colour</label><div class="swatches" id="c_sw"></div>
  </div>
  <button class="btn" style="width:100%;padding:16px;font-size:17px" onclick="cvPrint(this)">⬇ Download CV (PDF)</button>
+ <p class="note">Print window khulle Destination-e "Save as PDF" select korun.</p>
 </div>
 <div class="cvprevwrap"><div class="cvprev" id="printarea"></div></div>
 </div>`},
@@ -533,6 +535,23 @@ function cvRender(){const p=$('printarea');if(!p)return;const C=cvColor;
  else head='<div class="cvminimal" style="text-align:'+(cvTpl==='minimal-c'?'center':align)+'">'+face+'<h3>'+name+'</h3><div class="role" style="color:'+C+'">'+role+'</div>'+
    (contact?'<div class="meta">'+contact+'</div>':'')+'</div>';
  p.innerHTML=head+body;}
+
+function printPreview(id){const src=$(id);const root=$('printroot');
+ root.innerHTML='';const clone=src.cloneNode(true);clone.removeAttribute('id');
+ root.appendChild(clone);window.print();}
+function downloadPdf(id,filename,btn){
+ const src=$(id);const clone=src.cloneNode(true);clone.removeAttribute('id');
+ clone.style.width='794px';clone.style.minHeight='1123px';clone.style.boxShadow='none';clone.style.border='0';clone.style.borderRadius='0';
+ const holder=document.createElement('div');
+ holder.style.cssText='position:fixed;left:-9999px;top:0;width:794px;background:#fff';
+ holder.appendChild(clone);document.body.appendChild(holder);
+ const old=btn?btn.textContent:'';if(btn){btn.textContent='Preparing PDF...';btn.disabled=true;}
+ const done=()=>{holder.remove();if(btn){btn.textContent=old;btn.disabled=false;}};
+ if(typeof html2pdf==='undefined'){done();printPreview(id);return;}
+ html2pdf().set({margin:0,filename:filename,image:{type:'jpeg',quality:0.98},
+  html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff'},
+  jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).from(clone).save()
+ .then(done).catch(()=>{done();printPreview(id);});}
 function cvPrint(btn){cvRender();const n=(($('c_first').value||'CV')+'-'+($('c_last').value||'')).replace(/^-|-$/g,'');downloadPdf('printarea',(n||'CV')+'.pdf',btn);}
 function loadImg(file,cb){const img=new Image();img.onload=()=>cb(img);img.src=URL.createObjectURL(file);}
 function dlCanvas(cv,box,name){box.innerHTML='';cv.className='prev';box.appendChild(cv);
