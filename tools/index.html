@@ -148,7 +148,7 @@ footer a{margin:0 8px}
 
 <div class="wrap hero">
 <h1>Free <em>Tools</em></h1>
-<p>Business-er protidin-er kajer jonno free tool — sob ek jaygay. Kono sign-up nai, sob apnar browser-ei chole.</p>
+<p>Free tools for everyday business work — all in one place. No sign-up, everything runs in your browser.</p>
 </div>
 
 <div class="wrap layout">
@@ -164,26 +164,26 @@ const tk=n=>'৳'+Math.round(n).toLocaleString('en-IN');
 const num=id=>parseFloat($(id).value)||0;
 
 const TOOLS=[
-{cat:'Business',id:'profit',name:'Profit Calculator',sub:'Dam, khoroch ar delivery charge diye ashol labh ber korun.',html:`
+{cat:'Business',id:'profit',name:'Profit Calculator',sub:'Find your real profit from price, cost and delivery charge.',html:`
 <div class="grid2"><div><label>Product kenar dam (৳)</label><input id="p_cost" type="number" placeholder="500"></div>
 <div><label>Bikrir dam (৳)</label><input id="p_sell" type="number" placeholder="850"></div>
 <div><label>Delivery / onnanno khoroch (৳)</label><input id="p_del" type="number" placeholder="70"></div>
-<div><label>Koita bikri hobe?</label><input id="p_qty" type="number" value="1"></div></div>
-<button class="btn" onclick="calcProfit()">Labh hisab korun</button><div class="out" id="p_out"></div>`},
-{cat:'Business',id:'discount',name:'Discount Calculator',sub:'Koto % char dile dam koto hobe, labh thakbe kina janun.',html:`
+<div><label>How many will you sell?</label><input id="p_qty" type="number" value="1"></div></div>
+<button class="btn" onclick="calcProfit()">Calculate profit</button><div class="out" id="p_out"></div>`},
+{cat:'Business',id:'discount',name:'Discount Calculator',sub:'See the final price after a discount — and whether you still profit.',html:`
 <div class="grid2"><div><label>Asol dam (৳)</label><input id="d_price" type="number" placeholder="1000"></div>
 <div><label>Discount (%)</label><input id="d_pct" type="number" placeholder="20"></div>
 <div><label>Kenar dam (৳) — labh dekhte chaile</label><input id="d_cost" type="number" placeholder="600"></div></div>
-<button class="btn" onclick="calcDiscount()">Hisab korun</button><div class="out" id="d_out"></div>`},
-{cat:'Business',id:'walink',name:'WhatsApp Link Maker',sub:'Number din, customer ek click-e apnake message korte parbe emon link banan.',html:`
+<button class="btn" onclick="calcDiscount()">Calculate</button><div class="out" id="d_out"></div>`},
+{cat:'Business',id:'walink',name:'WhatsApp Link Maker',sub:'Enter your number and create a link customers can tap to message you.',html:`
 <label>WhatsApp number (01 diye)</label><input id="w_num" type="tel" placeholder="01308552255">
-<label>Age theke lekha message (chaile)</label><input id="w_msg" placeholder="Assalamu Alaikum, product ta nite chai">
-<button class="btn" onclick="makeWa()">Link banan</button><div class="out" id="w_out"></div>`},
-{cat:'Business',id:'qr',name:'QR Code Maker',sub:'bKash number, Facebook page ba website-er QR code banan.',html:`
+<label>Pre-filled message (optional)</label><input id="w_msg" placeholder="Hello, I want to order this product">
+<button class="btn" onclick="makeWa()">Create link</button><div class="out" id="w_out"></div>`},
+{cat:'Business',id:'qr',name:'QR Code Maker',sub:'Create a QR code for your bKash number, Facebook page or website.',html:`
 <label>Ki likhben / kon link?</label><input id="q_text" placeholder="https://www.facebook.com/yourpage">
-<button class="btn" onclick="makeQr()">QR banan</button><div id="qrbox"></div>
-<button class="btn ghost" id="q_dl" style="display:none" onclick="dlQr()">QR download korun</button>`},
-{cat:'Business',id:'invoice',name:'Invoice Maker',sub:'Professional invoice banan — logo, item list, tax/discount shoho live A4 preview, PDF download. Ekdom free.',html:`
+<button class="btn" onclick="makeQr()">Create QR</button><div id="qrbox"></div>
+<button class="btn ghost" id="q_dl" style="display:none" onclick="dlQr()">Download QR</button>`},
+{cat:'Business',id:'invoice',name:'Invoice Maker',sub:'Create a professional invoice — logo, item list, tax/discount, live A4 preview and PDF download. Completely free.',html:`
 <div class="cvwrap">
 <div class="cvform">
  <div class="cvcard"><h3>Your business</h3>
@@ -214,17 +214,17 @@ const TOOLS=[
   <div><label>Delivery charge</label><input id="i_del" type="number" value="0" oninput="invRender()"></div>
   <div><label>Paid amount</label><input id="i_paid" type="number" value="0" oninput="invRender()"></div></div>
   <label>Notes / payment info</label>
-  <textarea id="i_notes" rows="2" placeholder="bKash: 01XXXXXXXXX · Dhonnobad!" oninput="invRender()"></textarea>
+  <textarea id="i_notes" rows="2" placeholder="bKash: 01XXXXXXXXX · Thank you!" oninput="invRender()"></textarea>
   <label>Template</label><div class="tplgrid" id="i_tpl"></div>
   <label>Colour</label><div class="swatches" id="i_sw"></div>
  </div>
  <button class="btn" style="width:100%;padding:16px;font-size:17px" onclick="invPrint()">⬇ Download Invoice (PDF)</button>
- <p class="note">Print window khulle Destination-e "Save as PDF" select korun.</p>
+ <p class="note">In the print window, choose "Save as PDF" as the destination.</p>
 </div>
 <div class="cvprevwrap"><div class="cvprev" id="invprint"></div></div>
 </div>`},
 
-{cat:'Business',id:'cv',name:'CV Maker',sub:'Professional CV banan — photo, template design, live A4 preview, PDF download. Ekdom free, kono sign-up nai.',html:`
+{cat:'Business',id:'cv',name:'CV Maker',sub:'Create a professional CV — photo, template designs, live A4 preview and PDF download. Completely free, no sign-up.',html:`
 <div class="cvwrap">
 <div class="cvform">
  <div class="cvcard"><h3>Personal details</h3>
@@ -243,7 +243,7 @@ const TOOLS=[
   <div><label>Date of birth</label><input id="c_dob" placeholder="01 Jan 2000" oninput="cvRender()"></div></div>
  </div>
  <div class="cvcard"><h3>Profile</h3>
-  <textarea id="c_sum" rows="4" placeholder="Nijer somporke professional 3-4 line likhun — obhiggota, dokkhota, lokkho..." oninput="cvRender()"></textarea>
+  <textarea id="c_sum" rows="4" placeholder="Write 3-4 professional lines about yourself — experience, skills, goals..." oninput="cvRender()"></textarea>
  </div>
  <div class="cvcard"><h3>Work experience</h3><div id="c_explist"></div>
   <button class="btn ghost" onclick="cvAdd('exp')">＋ Add experience</button></div>
@@ -261,14 +261,14 @@ const TOOLS=[
   <label>Colour</label><div class="swatches" id="c_sw"></div>
  </div>
  <button class="btn" style="width:100%;padding:16px;font-size:17px" onclick="cvPrint()">⬇ Download CV (PDF)</button>
- <p class="note">Print window khulle Destination-e "Save as PDF" select korun.</p>
+ <p class="note">In the print window, choose "Save as PDF" as the destination.</p>
 </div>
 <div class="cvprevwrap"><div class="cvprev" id="printarea"></div></div>
 </div>`},
 
 
-{cat:'Photo',id:'resize',name:'Product Photo Resize',sub:'Facebook, Daraz ba Instagram-er sothik size-e chobi katun.',html:`
-<label>Chobi select korun</label><input id="r_file" type="file" accept="image/*">
+{cat:'Photo',id:'resize',name:'Product Photo Resize',sub:'Crop photos to the exact size for Facebook, Daraz or Instagram.',html:`
+<label>Select a photo</label><input id="r_file" type="file" accept="image/*">
 <label>Size</label><select id="r_size">
 <option value="1080x1080">Facebook / Instagram Post — 1080×1080</option>
 <option value="1080x1350">Instagram Portrait — 1080×1350</option>
@@ -276,28 +276,28 @@ const TOOLS=[
 <option value="1080x1920">Story / Reel Cover — 1080×1920</option>
 <option value="1000x1000">Daraz Product — 1000×1000</option>
 <option value="1640x924">Facebook Cover — 1640×924</option></select>
-<button class="btn" onclick="doResize()">Resize korun</button><div id="r_box"></div>`},
-{cat:'Photo',id:'compress',name:'Image Compress',sub:'Quality na hariye chobir size koman — website / Facebook-er jonno perfect.',html:`
-<label>Chobi select korun</label><input id="cp_file" type="file" accept="image/*">
+<button class="btn" onclick="doResize()">Resize</button><div id="r_box"></div>`},
+{cat:'Photo',id:'compress',name:'Image Compress',sub:'Shrink photo size without losing quality — perfect for websites and Facebook.',html:`
+<label>Select a photo</label><input id="cp_file" type="file" accept="image/*">
 <label>Quality (kom = chhoto file)</label><input id="cp_q" type="range" min="30" max="95" value="75">
-<button class="btn" onclick="doCompress()">Compress korun</button><div id="cp_box"></div>`},
-{cat:'Photo',id:'convert',name:'JPG / PNG / WebP Converter',sub:'Ek format theke arek format-e chobi bodlan.',html:`
-<label>Chobi select korun</label><input id="cv_file" type="file" accept="image/*">
+<button class="btn" onclick="doCompress()">Compress</button><div id="cp_box"></div>`},
+{cat:'Photo',id:'convert',name:'JPG / PNG / WebP Converter',sub:'Convert photos from one format to another.',html:`
+<label>Select a photo</label><input id="cv_file" type="file" accept="image/*">
 <label>Kon format chai?</label><select id="cv_fmt"><option value="image/jpeg">JPG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option></select>
-<button class="btn" onclick="doConvert()">Convert korun</button><div id="cv_box"></div>`},
-{cat:'Photo',id:'watermark',name:'Watermark Maker',sub:'Chobir upor apnar business-er nam bosan, churi theke bachun.',html:`
-<label>Chobi select korun</label><input id="wm_file" type="file" accept="image/*">
+<button class="btn" onclick="doConvert()">Convert</button><div id="cv_box"></div>`},
+{cat:'Photo',id:'watermark',name:'Watermark Maker',sub:'Put your business name on photos and protect them from theft.',html:`
+<label>Select a photo</label><input id="wm_file" type="file" accept="image/*">
 <label>Watermark lekha</label><input id="wm_text" placeholder="My Shop">
 <button class="btn" onclick="doWatermark()">Watermark bosan</button><div id="wm_box"></div>`},
-{cat:'Lekha',id:'hashtag',name:'Hashtag Generator',sub:'Product ba bisoy likhun, ready hashtag peye jan.',html:`
+{cat:'Writing',id:'hashtag',name:'Hashtag Generator',sub:'Type a product or topic and get ready hashtags.',html:`
 <label>Bisoy / product</label><input id="h_topic" placeholder="t-shirt, fashion, Bangladesh">
-<button class="btn" onclick="makeHashtags()">Hashtag banan</button><div class="out" id="h_out"></div>`},
-{cat:'Lekha',id:'wordcount',name:'Word Counter',sub:'Lekha bosan — shobdo, okkhor ar line gune dibo.',html:`
+<button class="btn" onclick="makeHashtags()">Generate hashtags</button><div class="out" id="h_out"></div>`},
+{cat:'Writing',id:'wordcount',name:'Word Counter',sub:'Paste text — count words, characters and lines.',html:`
 <label>Apnar lekha</label><textarea id="wc_text" rows="7" oninput="countWords()" placeholder="Ekhane lekha bosan..."></textarea>
 <div class="out" id="wc_out"></div>`},
-{cat:'Lekha',id:'password',name:'Password Generator',sub:'Shokto, nirapod password banan — Facebook / email-er jonno.',html:`
+{cat:'Writing',id:'password',name:'Password Generator',sub:'Create a strong, safe password — for Facebook, email and more.',html:`
 <label>Koto lomba? (12+ valo)</label><input id="pw_len" type="number" value="16" min="8" max="40">
-<button class="btn" onclick="makePassword()">Password banan</button><div class="out" id="pw_out"></div>
+<button class="btn" onclick="makePassword()">Generate password</button><div class="out" id="pw_out"></div>
 <p class="note">Password ta nirapod jaygay likhe rakhun, karo sathe share korben na.</p>`},
 ];
 
@@ -322,7 +322,7 @@ function calcDiscount(){const p=num('d_price'),d=num('d_pct'),final=p*(1-d/100);
  (num('d_cost')?'<br>Apnar labh thakbe: <b>'+tk(final-num('d_cost'))+'</b>':'');}
 function makeWa(){let n=$('w_num').value.replace(/\D/g,'');if(n.startsWith('0'))n='88'+n;
  const m=encodeURIComponent($('w_msg').value||'');const link='https://wa.me/'+n+(m?'?text='+m:'');
- $('w_out').innerHTML='Apnar link:<br><b style="font-size:16px">'+link+'</b><br><button class="btn ghost" onclick="navigator.clipboard.writeText(\''+link+'\');this.textContent=\'Copy hoyeche ✓\'">Copy korun</button>';}
+ $('w_out').innerHTML='Your link:<br><b style="font-size:16px">'+link+'</b><br><button class="btn ghost" onclick="navigator.clipboard.writeText(\''+link+'\');this.textContent=\'Copied ✓\'">Copy</button>';}
 function makeQr(){$('qrbox').innerHTML='';new QRCode($('qrbox'),{text:$('q_text').value||' ',width:240,height:240});
  $('q_dl').style.display='inline-block';}
 function dlQr(){const c=$('qrbox').querySelector('canvas');if(!c)return;
@@ -417,7 +417,7 @@ function invRender(){const p=$('invprint');if(!p)return;const C=invColor,cur=$('
   '<div class="r"><div class="meta">Invoice date</div><b>'+esc($('i_date').value)+'</b>'+
   ($('i_due').value?'<div class="meta" style="margin-top:8px">Due date</div><b>'+esc($('i_due').value)+'</b>':'')+'</div></div>'+
   '<table class="invtable"><thead><tr style="background:'+C+'"><th>Description</th><th class="r">Qty</th><th class="r">Unit Price</th><th class="r">Amount</th></tr></thead><tbody>'+
-  (rows||'<tr><td colspan="4" class="cvempty">Baam side-e item add korun.</td></tr>')+'</tbody></table>'+
+  (rows||'<tr><td colspan="4" class="cvempty">Add items on the left.</td></tr>')+'</tbody></table>'+
   '<div class="invtotals">'+
   '<div><span>Subtotal</span><b>'+money(sub)+'</b></div>'+
   (disc?'<div><span>Discount ('+num('i_disc')+'%)</span><b>- '+money(disc)+'</b></div>':'')+
@@ -434,7 +434,7 @@ const CV_COLORS=['#2E5987','#0C5B4F','#131A22','#7A3B2E','#5B4A8A','#B7791F','#8
 const CV_TPLS=[['curve','Curve Center'],['curve-left','Curve Left'],['sidebar','Sidebar Left'],['sidebar-r','Sidebar Right'],['classic','Classic Left'],['classic-r','Classic Right'],['minimal','Minimal Left'],['minimal-c','Minimal Center'],['band','Colour Band'],['elegant','Elegant']];
 let cvData={exp:[{a:'',b:'',c:'',d:'',e:''}],edu:[{a:'',b:'',c:'',d:''}],skill:[{a:'',b:4}],lang:[{a:'Bangla',b:'Native'},{a:'English',b:'Fluent'}]};
 const CV_FIELDS={
- exp:[['a','Job title','General Manager'],['b','Company','Marks Avenue'],['c','Start','Mar 2026'],['d','End','Present'],['e','Description','Ki kaj korten, ki result esheche...']],
+ exp:[['a','Job title','General Manager'],['b','Company','Marks Avenue'],['c','Start','Mar 2026'],['d','End','Present'],['e','Description','What you did and the results you achieved...']],
  edu:[['a','Degree','BA in Journalism'],['b','Institution','ADUST'],['c','Start','2024'],['d','End','2028']],
  skill:[['a','Skill','Video Editing']],
  lang:[['a','Language','Bangla'],['b','Level','Native / Fluent / Basic']]};
@@ -512,11 +512,11 @@ function cvRender(){const p=$('printarea');if(!p)return;const C=cvColor;
  if(cvTpl==='sidebar'||cvTpl==='sidebar-r'){const sd=cvSections(true);
   const aside='<aside style="background:'+C+'">'+face+'<h3>'+name+'</h3><div class="role">'+role+'</div>'+
    (sd.contact?'<h5>Contact</h5>'+sd.contact:'')+(sd.skills?'<h5>Skills</h5>'+sd.skills:'')+(sd.langs?'<h5>Languages</h5>'+sd.langs:'')+'</aside>';
-  const main='<div class="cvmain">'+(sd.main||'<p class="cvempty">Baam side-e tottho likhun, ekhane live CV dekhabe.</p>')+'</div>';
+  const main='<div class="cvmain">'+(sd.main||'<p class="cvempty">Fill in your details on the left — your live CV will appear here.</p>')+'</div>';
   p.innerHTML='<div class="cvside-wrap" style="grid-template-columns:'+(cvTpl==='sidebar-r'?'1fr '+cvSideW+'px':cvSideW+'px 1fr')+'">'+
    (cvTpl==='sidebar-r'?main+aside:aside+main)+'</div>';return;}
  const s=cvSections(false);
- const body='<div class="cvbody">'+(s.main||'<p class="cvempty">Baam side-e tottho likhun, ekhane live CV dekhabe.</p>')+'</div>';
+ const body='<div class="cvbody">'+(s.main||'<p class="cvempty">Fill in your details on the left — your live CV will appear here.</p>')+'</div>';
  const align=cvPos==='left'?'left':cvPos==='right'?'right':'center';
  let head='';
  if(cvTpl==='curve')head='<div class="cvcurve" style="background:'+C+';text-align:'+align+'">'+face+'<h3>'+name+'</h3><div class="role">'+role+'</div>'+
@@ -537,27 +537,27 @@ function cvRender(){const p=$('printarea');if(!p)return;const C=cvColor;
 function cvPrint(){cvRender();printPreview('printarea');}
 function loadImg(file,cb){const img=new Image();img.onload=()=>cb(img);img.src=URL.createObjectURL(file);}
 function dlCanvas(cv,box,name){box.innerHTML='';cv.className='prev';box.appendChild(cv);
- const a=document.createElement('a');a.className='btn';a.textContent='Download korun';a.download=name;
+ const a=document.createElement('a');a.className='btn';a.textContent='Download';a.download=name;
  a.href=cv.toDataURL('image/jpeg',.92);box.appendChild(document.createElement('br'));box.appendChild(a);}
-function doResize(){const f=$('r_file').files[0];if(!f)return alert('Age chobi select korun');
+function doResize(){const f=$('r_file').files[0];if(!f)return alert('Please select a photo first');
  const[w,h]=$('r_size').value.split('x').map(Number);
  loadImg(f,img=>{const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');
   const s=Math.max(w/img.width,h/img.height),dw=img.width*s,dh=img.height*s;
   x.drawImage(img,(w-dw)/2,(h-dh)/2,dw,dh);dlCanvas(cv,$('r_box'),'resized-'+w+'x'+h+'.jpg');});}
-function doCompress(){const f=$('cp_file').files[0];if(!f)return alert('Age chobi select korun');
+function doCompress(){const f=$('cp_file').files[0];if(!f)return alert('Please select a photo first');
  loadImg(f,img=>{const cv=document.createElement('canvas');cv.width=img.width;cv.height=img.height;
   cv.getContext('2d').drawImage(img,0,0);const q=num('cp_q')/100;
   cv.toBlob(b=>{const box=$('cp_box');box.innerHTML='<p class="note">Age: '+(f.size/1024).toFixed(0)+' KB → Ekhon: '+(b.size/1024).toFixed(0)+' KB</p>';
-   const a=document.createElement('a');a.className='btn';a.textContent='Download korun';a.download='compressed.jpg';
+   const a=document.createElement('a');a.className='btn';a.textContent='Download';a.download='compressed.jpg';
    a.href=URL.createObjectURL(b);box.appendChild(a);},'image/jpeg',q);});}
-function doConvert(){const f=$('cv_file').files[0];if(!f)return alert('Age chobi select korun');
+function doConvert(){const f=$('cv_file').files[0];if(!f)return alert('Please select a photo first');
  const fmt=$('cv_fmt').value,ext=fmt.split('/')[1];
  loadImg(f,img=>{const cv=document.createElement('canvas');cv.width=img.width;cv.height=img.height;
   const x=cv.getContext('2d');if(fmt==='image/jpeg'){x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);}
   x.drawImage(img,0,0);const box=$('cv_box');box.innerHTML='';
-  const a=document.createElement('a');a.className='btn';a.textContent='Download korun ('+ext.toUpperCase()+')';
+  const a=document.createElement('a');a.className='btn';a.textContent='Download ('+ext.toUpperCase()+')';
   a.download='converted.'+ext;a.href=cv.toDataURL(fmt,.92);box.appendChild(a);});}
-function doWatermark(){const f=$('wm_file').files[0];if(!f)return alert('Age chobi select korun');
+function doWatermark(){const f=$('wm_file').files[0];if(!f)return alert('Please select a photo first');
  loadImg(f,img=>{const cv=document.createElement('canvas');cv.width=img.width;cv.height=img.height;
   const x=cv.getContext('2d');x.drawImage(img,0,0);
   const fs=Math.max(24,img.width/18);x.font='700 '+fs+'px "DM Sans",sans-serif';
@@ -570,14 +570,14 @@ function makeHashtags(){const words=$('h_topic').value.split(/[,\s]+/).filter(Bo
  const base=words.map(w=>'#'+w.replace(/[^a-zA-Z0-9\u0980-\u09FF]/g,''));
  const extra=['#Bangladesh','#OnlineShoppingBD','#Dhaka','#BDShop','#SaeidIqbal'];
  const all=[...new Set([...base,...extra])].join(' ');
- $('h_out').innerHTML=all+'<br><button class="btn ghost" onclick="navigator.clipboard.writeText(\''+all+'\');this.textContent=\'Copy hoyeche ✓\'">Copy korun</button>';}
+ $('h_out').innerHTML=all+'<br><button class="btn ghost" onclick="navigator.clipboard.writeText(\''+all+'\');this.textContent=\'Copied ✓\'">Copy</button>';}
 function countWords(){const t=$('wc_text').value;
  $('wc_out').innerHTML='Shobdo: <b>'+(t.trim()?t.trim().split(/\s+/).length:0)+'</b> · Okkhor: '+t.length+' · Line: '+(t?t.split('\n').length:0);}
 function makePassword(){const len=Math.min(40,Math.max(8,num('pw_len')||16));
  const chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%&*';
  let p='';const arr=new Uint32Array(len);crypto.getRandomValues(arr);
  arr.forEach(v=>p+=chars[v%chars.length]);
- $('pw_out').innerHTML='<b style="font-size:18px">'+p+'</b><br><button class="btn ghost" onclick="navigator.clipboard.writeText(\''+p+'\');this.textContent=\'Copy hoyeche ✓\'">Copy korun</button>';}
+ $('pw_out').innerHTML='<b style="font-size:18px">'+p+'</b><br><button class="btn ghost" onclick="navigator.clipboard.writeText(\''+p+'\');this.textContent=\'Copied ✓\'">Copy</button>';}
 </script>
 <div id="printroot"></div>
 </body>
