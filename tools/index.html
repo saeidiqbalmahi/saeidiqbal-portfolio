@@ -351,6 +351,15 @@ function invRender(){const p=$('invprint');if(!p)return;const C=invColor,cur=$('
   ($('i_notes').value?'<div class="invnotes"><h5 style="color:'+C+'">Notes</h5><p>'+esc($('i_notes').value)+'</p></div>':'')+
   '<div class="invfoot">Thank you for your business!</div></div>';}
 function invPrint(){invRender();printPreview('invprint');}
+let cvColor='#2E5987',cvPhotoUrl='',cvTpl='curve';
+const CV_COLORS=['#2E5987','#0C5B4F','#131A22','#7A3B2E','#5B4A8A','#B7791F','#8A2E4F'];
+const CV_TPLS=[['curve','Curve'],['sidebar','Sidebar'],['classic','Classic'],['minimal','Minimal']];
+let cvData={exp:[{a:'',b:'',c:'',d:'',e:''}],edu:[{a:'',b:'',c:'',d:''}],skill:[{a:'',b:4}],lang:[{a:'Bangla',b:'Native'},{a:'English',b:'Fluent'}]};
+const CV_FIELDS={
+ exp:[['a','Job title','General Manager'],['b','Company','Marks Avenue'],['c','Start','Mar 2026'],['d','End','Present'],['e','Description','Ki kaj korten, ki result esheche...']],
+ edu:[['a','Degree','BA in Journalism'],['b','Institution','ADUST'],['c','Start','2024'],['d','End','2028']],
+ skill:[['a','Skill','Video Editing']],
+ lang:[['a','Language','Bangla'],['b','Level','Native / Fluent / Basic']]};
 function cvInit(){const sw=$('c_sw'),tp=$('c_tpl');if(!sw||sw.children.length)return;
  CV_COLORS.forEach(c=>{const d=document.createElement('div');d.className='sw'+(c===cvColor?' on':'');
   d.style.background=c;d.onclick=()=>{cvColor=c;sw.querySelectorAll('.sw').forEach(e=>e.classList.remove('on'));d.classList.add('on');cvRender();};
