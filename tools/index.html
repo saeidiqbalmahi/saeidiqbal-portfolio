@@ -165,15 +165,15 @@ const num=id=>parseFloat($(id).value)||0;
 
 const TOOLS=[
 {cat:'Business',id:'profit',name:'Profit Calculator',sub:'Find your real profit from price, cost and delivery charge.',html:`
-<div class="grid2"><div><label>Product kenar dam (৳)</label><input id="p_cost" type="number" placeholder="500"></div>
-<div><label>Bikrir dam (৳)</label><input id="p_sell" type="number" placeholder="850"></div>
-<div><label>Delivery / onnanno khoroch (৳)</label><input id="p_del" type="number" placeholder="70"></div>
+<div class="grid2"><div><label>Product cost price (৳)</label><input id="p_cost" type="number" placeholder="500"></div>
+<div><label>Selling price (৳)</label><input id="p_sell" type="number" placeholder="850"></div>
+<div><label>Delivery / other cost (৳)</label><input id="p_del" type="number" placeholder="70"></div>
 <div><label>How many will you sell?</label><input id="p_qty" type="number" value="1"></div></div>
 <button class="btn" onclick="calcProfit()">Calculate profit</button><div class="out" id="p_out"></div>`},
 {cat:'Business',id:'discount',name:'Discount Calculator',sub:'See the final price after a discount — and whether you still profit.',html:`
-<div class="grid2"><div><label>Asol dam (৳)</label><input id="d_price" type="number" placeholder="1000"></div>
+<div class="grid2"><div><label>Original price (৳)</label><input id="d_price" type="number" placeholder="1000"></div>
 <div><label>Discount (%)</label><input id="d_pct" type="number" placeholder="20"></div>
-<div><label>Kenar dam (৳) — labh dekhte chaile</label><input id="d_cost" type="number" placeholder="600"></div></div>
+<div><label>Cost price (৳) — to see profit</label><input id="d_cost" type="number" placeholder="600"></div></div>
 <button class="btn" onclick="calcDiscount()">Calculate</button><div class="out" id="d_out"></div>`},
 {cat:'Business',id:'walink',name:'WhatsApp Link Maker',sub:'Enter your number and create a link customers can tap to message you.',html:`
 <label>WhatsApp number (01 diye)</label><input id="w_num" type="tel" placeholder="01308552255">
@@ -298,7 +298,7 @@ const TOOLS=[
 {cat:'Writing',id:'password',name:'Password Generator',sub:'Create a strong, safe password — for Facebook, email and more.',html:`
 <label>Koto lomba? (12+ valo)</label><input id="pw_len" type="number" value="16" min="8" max="40">
 <button class="btn" onclick="makePassword()">Generate password</button><div class="out" id="pw_out"></div>
-<p class="note">Password ta nirapod jaygay likhe rakhun, karo sathe share korben na.</p>`},
+<p class="note">Keep this password somewhere safe. Never share it with anyone.</p>`},
 ];
 
 const side=$('side'),panel=$('panel');let lastCat='';
@@ -315,11 +315,11 @@ function show(id){document.querySelectorAll('.tool').forEach(e=>e.classList.remo
  if(id==='cv')cvInit();if(id==='invoice')invInit();if(innerWidth<821)panel.scrollIntoView({behavior:'smooth'});}
 
 function calcProfit(){const per=num('p_sell')-num('p_cost')-num('p_del'),q=num('p_qty')||1;
- $('p_out').innerHTML='Proti product-e labh: <b>'+tk(per)+'</b><br>'+q+' ta bikri hole mot labh: <b>'+tk(per*q)+'</b>'+
+ $('p_out').innerHTML='Profit per product: <b>'+tk(per)+'</b><br>'+q+' sold, total profit: <b>'+tk(per*q)+'</b>'+
  (num('p_cost')?'<br>Labher har: '+((per/num('p_cost'))*100).toFixed(1)+'%':'');}
 function calcDiscount(){const p=num('d_price'),d=num('d_pct'),final=p*(1-d/100);
- $('d_out').innerHTML='Discount-er por dam: <b>'+tk(final)+'</b><br>Customer bachabe: '+tk(p-final)+
- (num('d_cost')?'<br>Apnar labh thakbe: <b>'+tk(final-num('d_cost'))+'</b>':'');}
+ $('d_out').innerHTML='Price after discount: <b>'+tk(final)+'</b><br>Customer saves: '+tk(p-final)+
+ (num('d_cost')?'<br>Your profit: <b>'+tk(final-num('d_cost'))+'</b>':'');}
 function makeWa(){let n=$('w_num').value.replace(/\D/g,'');if(n.startsWith('0'))n='88'+n;
  const m=encodeURIComponent($('w_msg').value||'');const link='https://wa.me/'+n+(m?'?text='+m:'');
  $('w_out').innerHTML='Your link:<br><b style="font-size:16px">'+link+'</b><br><button class="btn ghost" onclick="navigator.clipboard.writeText(\''+link+'\');this.textContent=\'Copied ✓\'">Copy</button>';}
