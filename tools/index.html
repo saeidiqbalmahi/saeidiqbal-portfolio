@@ -111,8 +111,15 @@ footer a{margin:0 8px}
 .invtotals .grand{border-top:3px solid;margin-top:8px;padding-top:12px;font-size:19px;color:#1c2733}
 .invnotes{margin-top:26px}.invnotes p{color:#3d4754;margin:0}
 .invfoot{margin-top:34px;text-align:center;color:#6b7684;font-size:13px}
-@media print{body.print-inv #invprint,body.print-inv #invprint *{visibility:visible}body.print-inv #invprint{position:absolute;inset:0;box-shadow:none;border:0}}
 @media print{body *{visibility:hidden}#printarea,#printarea *{visibility:visible}#printarea{position:absolute;inset:0}.cvprev{box-shadow:none;border:0}}
+#printroot{display:none}
+@media print{
+ @page{size:A4;margin:0}
+ body>*:not(#printroot){display:none!important}
+ #printroot{display:block!important}
+ #printroot .cvprev{box-shadow:none;border:0;border-radius:0;min-height:auto;width:100%}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 </style>
 </head>
 <body>
@@ -344,8 +351,7 @@ function invRender(){const p=$('invprint');if(!p)return;const C=invColor,cur=$('
   '</div>'+
   ($('i_notes').value?'<div class="invnotes"><h5 style="color:'+C+'">Notes</h5><p>'+esc($('i_notes').value)+'</p></div>':'')+
   '<div class="invfoot">Thank you for your business!</div></div>';}
-function invPrint(){invRender();document.body.classList.add('print-inv');window.print();
- setTimeout(()=>document.body.classList.remove('print-inv'),500);}
+function invPrint(){invRender();printPreview('invprint');}
 function cvInit(){const sw=$('c_sw'),tp=$('c_tpl');if(!sw||sw.children.length)return;
  CV_COLORS.forEach(c=>{const d=document.createElement('div');d.className='sw'+(c===cvColor?' on':'');
   d.style.background=c;d.onclick=()=>{cvColor=c;sw.querySelectorAll('.sw').forEach(e=>e.classList.remove('on'));d.classList.add('on');cvRender();};
@@ -408,7 +414,11 @@ function cvRender(){const p=$('printarea');if(!p)return;const C=cvColor;
  else head='<div class="cvminimal">'+photo+'<h3>'+name+'</h3><div class="role" style="color:'+C+'">'+role+'</div>'+
    (contact?'<div class="meta">'+contact+'</div>':'')+'</div>';
  p.innerHTML=head+'<div class="cvbody">'+(s.main||'<p class="cvempty">Baam side-e tottho likhun, ekhane live CV dekhabe.</p>')+'</div>';}
-function cvPrint(){cvRender();window.print();}
+
+function printPreview(id){const src=$(id);const root=$('printroot');
+ root.innerHTML='';const clone=src.cloneNode(true);clone.removeAttribute('id');
+ root.appendChild(clone);window.print();}
+function cvPrint(){cvRender();printPreview('printarea');}
 function loadImg(file,cb){const img=new Image();img.onload=()=>cb(img);img.src=URL.createObjectURL(file);}
 function dlCanvas(cv,box,name){box.innerHTML='';cv.className='prev';box.appendChild(cv);
  const a=document.createElement('a');a.className='btn';a.textContent='Download korun';a.download=name;
@@ -453,5 +463,6 @@ function makePassword(){const len=Math.min(40,Math.max(8,num('pw_len')||16));
  arr.forEach(v=>p+=chars[v%chars.length]);
  $('pw_out').innerHTML='<b style="font-size:18px">'+p+'</b><br><button class="btn ghost" onclick="navigator.clipboard.writeText(\''+p+'\');this.textContent=\'Copy hoyeche ✓\'">Copy korun</button>';}
 </script>
+<div id="printroot"></div>
 </body>
 </html>
