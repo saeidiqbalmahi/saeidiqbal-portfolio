@@ -215,6 +215,7 @@ const TOOLS=[
   <div><label>Paid amount</label><input id="i_paid" type="number" value="0" oninput="invRender()"></div></div>
   <label>Notes / payment info</label>
   <textarea id="i_notes" rows="2" placeholder="bKash: 01XXXXXXXXX · Dhonnobad!" oninput="invRender()"></textarea>
+  <label>Template</label><div class="tplgrid" id="i_tpl"></div>
   <label>Colour</label><div class="swatches" id="i_sw"></div>
  </div>
  <button class="btn" style="width:100%;padding:16px;font-size:17px" onclick="invPrint()">⬇ Download Invoice (PDF)</button>
@@ -256,6 +257,7 @@ const TOOLS=[
   <div class="tplgrid" id="c_tpl"></div>
   <label>Photo position</label><div class="posrow" id="c_pos"></div>
   <label>Photo shape</label><div class="posrow" id="c_shape"></div>
+  <label>Sidebar width (Sidebar templates)</label><input id="c_sidew" type="range" min="170" max="340" value="250" oninput="cvSideW=this.value;cvRender()">
   <label>Colour</label><div class="swatches" id="c_sw"></div>
  </div>
  <button class="btn" style="width:100%;padding:16px;font-size:17px" onclick="cvPrint()">⬇ Download CV (PDF)</button>
@@ -325,10 +327,25 @@ function makeQr(){$('qrbox').innerHTML='';new QRCode($('qrbox'),{text:$('q_text'
  $('q_dl').style.display='inline-block';}
 function dlQr(){const c=$('qrbox').querySelector('canvas');if(!c)return;
  const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='qr-code.png';a.click();}
-let invColor='#714B67',invLogoUrl='';
+let invColor='#714B67',invLogoUrl='',invTpl='classic';
+const INV_TPLS=[['classic','Classic'],['minimal','Minimal'],['elegant','Elegant'],['dark','Dark'],['band','Top Band'],['split','Split'],['sidebar','Sidebar'],['receipt','Receipt']];
+function invThumb(id){const C=invColor;const bar=(l,t,w,h,bg,r)=>'<i style="left:'+l+'%;top:'+t+'%;width:'+w+'%;height:'+h+'%;background:'+bg+';border-radius:'+(r||2)+'px"></i>';
+ const lines=bar(10,52,80,4,'#d7dee4')+bar(10,63,80,4,'#d7dee4')+bar(10,74,45,4,'#d7dee4');
+ if(id==='classic')return bar(0,0,100,34,C)+bar(8,10,30,6,'#fff')+bar(66,10,24,7,'#fff')+lines;
+ if(id==='minimal')return bar(10,10,36,7,'#33404d')+bar(66,10,24,7,C)+bar(10,30,80,2,C)+lines;
+ if(id==='elegant')return bar(30,10,40,8,'#33404d')+bar(42,26,16,3,C)+lines;
+ if(id==='dark')return bar(0,0,100,34,'#131A22')+bar(8,10,30,6,'#fff')+bar(66,10,24,7,C)+lines;
+ if(id==='band')return bar(0,0,100,10,C)+bar(10,20,36,7,'#33404d')+bar(66,20,24,7,C)+lines;
+ if(id==='split')return bar(0,0,46,100,C)+bar(10,14,26,7,'#fff')+bar(56,14,34,6,'#9fb3c0')+bar(56,34,34,4,'#d7dee4')+bar(56,46,34,4,'#d7dee4');
+ if(id==='sidebar')return bar(0,0,30,100,C)+bar(8,12,14,20,'#fff','50%')+bar(40,14,48,6,'#9fb3c0')+bar(40,34,48,4,'#d7dee4')+bar(40,46,40,4,'#d7dee4');
+ return bar(26,6,48,88,'#f3efe4')+bar(38,14,24,6,C)+bar(34,32,32,4,'#c9c2ae')+bar(34,44,32,4,'#c9c2ae')+bar(34,56,32,4,'#c9c2ae');}
 let invItems=[{name:'',qty:1,price:0}];
 const INV_COLORS=['#714B67','#0C5B4F','#2E5987','#131A22','#7A3B2E','#B7791F'];
 function invInit(){const sw=$('i_sw');if(!sw||sw.children.length)return;
+ INV_TPLS.forEach(([id,name])=>{const b=document.createElement('div');b.className='tplcard'+(id===invTpl?' on':'');
+  b.innerHTML='<div class="tplthumb">'+invThumb(id)+'</div>'+name;
+  b.onclick=()=>{invTpl=id;$('i_tpl').querySelectorAll('.tplcard').forEach(e=>e.classList.remove('on'));b.classList.add('on');invRender();};
+  $('i_tpl').appendChild(b);});
  INV_COLORS.forEach(c=>{const d=document.createElement('div');d.className='sw'+(c===invColor?' on':'');
   d.style.background=c;d.onclick=()=>{invColor=c;sw.querySelectorAll('.sw').forEach(e=>e.classList.remove('on'));d.classList.add('on');invRender();};
   sw.appendChild(d);});
@@ -352,7 +369,47 @@ function invRender(){const p=$('invprint');if(!p)return;const C=invColor,cur=$('
  const disc=sub*(num('i_disc')/100),tax=(sub-disc)*(num('i_tax')/100);
  const total=sub-disc+tax+num('i_del'),due=total-num('i_paid');
  const rows=invItems.filter(it=>it.name||it.price).map(it=>'<tr><td>'+esc(it.name)+'</td><td class="r">'+(it.qty||0)+'</td><td class="r">'+money(parseFloat(it.price)||0)+'</td><td class="r"><b>'+money((parseFloat(it.qty)||0)*(parseFloat(it.price)||0))+'</b></td></tr>').join('');
- p.innerHTML='<div class="invhead" style="background:'+C+'"><div class="invshop">'+
+ const shopBlock=(invLogoUrl?'<img src="'+invLogoUrl+'">':'')+'<div><h3>'+esc($('i_shop').value||'Your Business')+'</h3>'+
+  '<div class="invmeta">'+[ $('i_saddr').value,$('i_sphone').value,$('i_semail').value].filter(Boolean).map(esc).join('<br>')+'</div></div>';
+ const tableBlock='<table class="invtable"><thead><tr style="background:'+C+'"><th>Description</th><th class="r">Qty</th><th class="r">Unit Price</th><th class="r">Amount</th></tr></thead><tbody>'+
+  (rows||'<tr><td colspan="4" class="cvempty">Add items on the left.</td></tr>')+'</tbody></table>';
+ const totalsBlock='<div class="invtotals">'+
+  '<div><span>Subtotal</span><b>'+money(sub)+'</b></div>'+
+  (disc?'<div><span>Discount ('+num('i_disc')+'%)</span><b>- '+money(disc)+'</b></div>':'')+
+  (tax?'<div><span>Tax / VAT ('+num('i_tax')+'%)</span><b>'+money(tax)+'</b></div>':'')+
+  (num('i_del')?'<div><span>Delivery</span><b>'+money(num('i_del'))+'</b></div>':'')+
+  '<div class="grand" style="border-color:'+C+'"><span>Total</span><b style="color:'+C+'">'+money(total)+'</b></div>'+
+  (num('i_paid')?'<div><span>Paid</span><b>'+money(num('i_paid'))+'</b></div><div><span>Due</span><b>'+money(due)+'</b></div>':'')+'</div>';
+ const metaBlock='<div class="invrow2"><div><h5 style="color:'+C+'">Bill To</h5><b>'+esc($('i_cust').value||'Customer')+'</b><div class="meta">'+esc($('i_caddr').value)+'</div></div>'+
+  '<div class="r"><div class="meta">Invoice date</div><b>'+esc($('i_date').value)+'</b>'+
+  ($('i_due').value?'<div class="meta" style="margin-top:8px">Due date</div><b>'+esc($('i_due').value)+'</b>':'')+'</div></div>';
+ const notesBlock=($('i_notes').value?'<div class="invnotes"><h5 style="color:'+C+'">Notes</h5><p>'+esc($('i_notes').value)+'</p></div>':'')+
+  '<div class="invfoot">Thank you for your business!</div>';
+ if(invTpl==='minimal'||invTpl==='band'||invTpl==='elegant'){
+  const head=invTpl==='elegant'
+   ?'<div class="cvelegant"><h3>'+esc($('i_shop').value||'Your Business')+'</h3><div class="role" style="color:'+C+'">Invoice '+esc($('i_no').value)+'</div><div class="rule" style="background:'+C+'"></div></div>'
+   :(invTpl==='band'?'<div class="cvtopbar" style="background:'+C+'"></div>':'')+
+    '<div style="display:flex;justify-content:space-between;align-items:flex-start;padding:30px 36px 6px"><div class="invshop" style="color:#1c2733">'+shopBlock+'</div>'+
+    '<div class="invtitle" style="color:'+C+'"><div>INVOICE</div><span style="color:#6b7684">'+esc($('i_no').value)+'</span></div></div>';
+  p.innerHTML=head+'<div class="invbody">'+metaBlock+tableBlock+totalsBlock+notesBlock+'</div>';return;}
+ if(invTpl==='split'||invTpl==='sidebar'){
+  p.innerHTML='<div class="cvside-wrap" style="grid-template-columns:250px 1fr"><aside style="background:'+C+'">'+
+   (invLogoUrl?'<img class="cvface square" src="'+invLogoUrl+'">':'')+'<h3>'+esc($('i_shop').value||'Your Business')+'</h3>'+
+   '<div class="role">'+[$('i_saddr').value,$('i_sphone').value,$('i_semail').value].filter(Boolean).map(esc).join('<br>')+'</div>'+
+   '<h5>Bill To</h5><div>'+esc($('i_cust').value||'Customer')+'<br>'+esc($('i_caddr').value)+'</div></aside>'+
+   '<div class="cvmain"><h3 style="margin:0 0 4px;font-size:28px;color:'+C+'">INVOICE</h3><div class="meta" style="margin-bottom:18px">'+esc($('i_no').value)+' · '+esc($('i_date').value)+'</div>'+
+   tableBlock+totalsBlock+notesBlock+'</div></div>';return;}
+ if(invTpl==='receipt'){
+  p.innerHTML='<div style="max-width:420px;margin:0 auto;padding:36px 30px;text-align:center;background:#fdfbf5;min-height:760px">'+
+   (invLogoUrl?'<img src="'+invLogoUrl+'" style="width:70px;height:70px;object-fit:contain">':'')+
+   '<h3 style="margin:6px 0 2px;font-size:24px">'+esc($('i_shop').value||'Your Business')+'</h3>'+
+   '<div class="meta">'+[$('i_saddr').value,$('i_sphone').value].filter(Boolean).map(esc).join(' · ')+'</div>'+
+   '<div style="border-top:2px dashed #c9c2ae;margin:18px 0"></div>'+
+   '<div class="meta">INVOICE '+esc($('i_no').value)+' · '+esc($('i_date').value)+'<br>Customer: '+esc($('i_cust').value||'Customer')+'</div>'+
+   '<div style="text-align:left;margin-top:16px">'+tableBlock+'</div>'+totalsBlock+
+   '<div style="border-top:2px dashed #c9c2ae;margin:18px 0"></div>'+notesBlock+'</div>';return;}
+ const headBg=invTpl==='dark'?'#131A22':C;
+ p.innerHTML='<div class="invhead" style="background:'+headBg+'"><div class="invshop">'+
   (invLogoUrl?'<img src="'+invLogoUrl+'">':'')+'<div><h3>'+esc($('i_shop').value||'Your Business')+'</h3>'+
   '<div class="invmeta">'+[ $('i_saddr').value,$('i_sphone').value,$('i_semail').value].filter(Boolean).map(esc).join('<br>')+'</div></div></div>'+
   '<div class="invtitle"><div>INVOICE</div><span>'+esc($('i_no').value)+'</span></div></div>'+
@@ -372,7 +429,7 @@ function invRender(){const p=$('invprint');if(!p)return;const C=invColor,cur=$('
   ($('i_notes').value?'<div class="invnotes"><h5 style="color:'+C+'">Notes</h5><p>'+esc($('i_notes').value)+'</p></div>':'')+
   '<div class="invfoot">Thank you for your business!</div></div>';}
 function invPrint(){invRender();printPreview('invprint');}
-let cvColor='#2E5987',cvPhotoUrl='',cvTpl='curve',cvPos='center',cvShape='round';
+let cvColor='#2E5987',cvPhotoUrl='',cvTpl='curve',cvPos='center',cvShape='round',cvSideW=250;
 const CV_COLORS=['#2E5987','#0C5B4F','#131A22','#7A3B2E','#5B4A8A','#B7791F','#8A2E4F'];
 const CV_TPLS=[['curve','Curve Center'],['curve-left','Curve Left'],['sidebar','Sidebar Left'],['sidebar-r','Sidebar Right'],['classic','Classic Left'],['classic-r','Classic Right'],['minimal','Minimal Left'],['minimal-c','Minimal Center'],['band','Colour Band'],['elegant','Elegant']];
 let cvData={exp:[{a:'',b:'',c:'',d:'',e:''}],edu:[{a:'',b:'',c:'',d:''}],skill:[{a:'',b:4}],lang:[{a:'Bangla',b:'Native'},{a:'English',b:'Fluent'}]};
@@ -402,11 +459,11 @@ function cvInit(){const sw=$('c_sw'),tp=$('c_tpl');if(!sw||sw.children.length)re
   b.innerHTML='<div class="tplthumb">'+tplThumb(id)+'</div>'+name;
   b.onclick=()=>{cvTpl=id;tp.querySelectorAll('.tplcard').forEach(e=>e.classList.remove('on'));b.classList.add('on');cvRender();};
   tp.appendChild(b);});
- [['center','Majhe'],['left','Baame'],['right','Daane']].forEach(([id,name])=>{
+ [['center','Center'],['left','Left'],['right','Right']].forEach(([id,name])=>{
   const b=document.createElement('button');b.className='tplbtn'+(id===cvPos?' on':'');b.textContent=name;
   b.onclick=()=>{cvPos=id;$('c_pos').querySelectorAll('.tplbtn').forEach(e=>e.classList.remove('on'));b.classList.add('on');cvRender();};
   $('c_pos').appendChild(b);});
- [['round','Gol'],['square','Chouko']].forEach(([id,name])=>{
+ [['round','Round'],['square','Square']].forEach(([id,name])=>{
   const b=document.createElement('button');b.className='tplbtn'+(id===cvShape?' on':'');b.textContent=name;
   b.onclick=()=>{cvShape=id;$('c_shape').querySelectorAll('.tplbtn').forEach(e=>e.classList.remove('on'));b.classList.add('on');cvRender();};
   $('c_shape').appendChild(b);});
@@ -456,7 +513,7 @@ function cvRender(){const p=$('printarea');if(!p)return;const C=cvColor;
   const aside='<aside style="background:'+C+'">'+face+'<h3>'+name+'</h3><div class="role">'+role+'</div>'+
    (sd.contact?'<h5>Contact</h5>'+sd.contact:'')+(sd.skills?'<h5>Skills</h5>'+sd.skills:'')+(sd.langs?'<h5>Languages</h5>'+sd.langs:'')+'</aside>';
   const main='<div class="cvmain">'+(sd.main||'<p class="cvempty">Baam side-e tottho likhun, ekhane live CV dekhabe.</p>')+'</div>';
-  p.innerHTML='<div class="cvside-wrap"'+(cvTpl==='sidebar-r'?' style="grid-template-columns:1fr 250px"':'')+'>'+
+  p.innerHTML='<div class="cvside-wrap" style="grid-template-columns:'+(cvTpl==='sidebar-r'?'1fr '+cvSideW+'px':cvSideW+'px 1fr')+'">'+
    (cvTpl==='sidebar-r'?main+aside:aside+main)+'</div>';return;}
  const s=cvSections(false);
  const body='<div class="cvbody">'+(s.main||'<p class="cvempty">Baam side-e tottho likhun, ekhane live CV dekhabe.</p>')+'</div>';
