@@ -55,6 +55,24 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-s
 footer a{margin:0 8px}
 @media(max-width:820px){.layout{grid-template-columns:1fr}.side{position:static;display:flex;overflow-x:auto;gap:4px;padding:8px}.side h3{display:none}.tbtn{white-space:nowrap;width:auto}.panel{padding:22px}.grid2{grid-template-columns:1fr}}
 .swatches{display:flex;gap:10px;margin-top:8px}.sw{width:34px;height:34px;border-radius:50%;border:3px solid transparent;cursor:pointer}.sw.on{border-color:var(--ink)}
+.tplgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-bottom:8px}
+.tplcard{border:2px solid var(--line);border-radius:12px;padding:8px;cursor:pointer;background:var(--surface);text-align:center;font-size:12.5px;font-weight:600;color:var(--ink2)}
+.tplcard.on{border-color:var(--teal);color:var(--teal);background:var(--teal-l)}
+.tplthumb{height:74px;border-radius:8px;background:#fff;border:1px solid #e3e8ec;overflow:hidden;position:relative;margin-bottom:6px}
+.tplthumb i{position:absolute;display:block}
+.posrow{display:flex;gap:8px;flex-wrap:wrap}
+.cvhead-flex{display:flex;gap:20px;align-items:center;color:#fff;padding:30px 36px}
+.cvhead-flex.right{flex-direction:row-reverse;text-align:right}
+.cvhead-flex h3{margin:0;font-size:31px}.cvhead-flex .role{opacity:.93;font-weight:600}
+.cvtopbar{height:14px}
+.cvelegant{text-align:center;padding:38px 40px 8px}
+.cvelegant h3{font-family:"DM Serif Display",serif;font-weight:400;font-size:38px;margin:10px 0 2px}
+.cvelegant .rule{height:2px;width:90px;margin:14px auto}
+.cvelegant .role{letter-spacing:.18em;text-transform:uppercase;font-size:13px;font-weight:700}
+.cvband{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:26px 36px;color:#fff}
+.cvband.right{flex-direction:row-reverse;text-align:right}
+.cvband h3{margin:0;font-size:30px}.cvband .role{opacity:.93;font-weight:600}
+.square{border-radius:14px!important}
 .cvwrap{display:grid;grid-template-columns:minmax(320px,5fr) 7fr;gap:22px;align-items:start}
 @media(max-width:1000px){.cvwrap{grid-template-columns:1fr}}
 .cvcard{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
@@ -235,7 +253,9 @@ const TOOLS=[
  <div class="cvcard"><h3>Languages</h3><div id="c_langlist"></div>
   <button class="btn ghost" onclick="cvAdd('lang')">＋ Add language</button></div>
  <div class="cvcard"><h3>Template design</h3>
-  <div class="tplrow" id="c_tpl"></div>
+  <div class="tplgrid" id="c_tpl"></div>
+  <label>Photo position</label><div class="posrow" id="c_pos"></div>
+  <label>Photo shape</label><div class="posrow" id="c_shape"></div>
   <label>Colour</label><div class="swatches" id="c_sw"></div>
  </div>
  <button class="btn" style="width:100%;padding:16px;font-size:17px" onclick="cvPrint()">⬇ Download CV (PDF)</button>
@@ -352,22 +372,44 @@ function invRender(){const p=$('invprint');if(!p)return;const C=invColor,cur=$('
   ($('i_notes').value?'<div class="invnotes"><h5 style="color:'+C+'">Notes</h5><p>'+esc($('i_notes').value)+'</p></div>':'')+
   '<div class="invfoot">Thank you for your business!</div></div>';}
 function invPrint(){invRender();printPreview('invprint');}
-let cvColor='#2E5987',cvPhotoUrl='',cvTpl='curve';
+let cvColor='#2E5987',cvPhotoUrl='',cvTpl='curve',cvPos='center',cvShape='round';
 const CV_COLORS=['#2E5987','#0C5B4F','#131A22','#7A3B2E','#5B4A8A','#B7791F','#8A2E4F'];
-const CV_TPLS=[['curve','Curve'],['sidebar','Sidebar'],['classic','Classic'],['minimal','Minimal']];
+const CV_TPLS=[['curve','Curve Center'],['curve-left','Curve Left'],['sidebar','Sidebar Left'],['sidebar-r','Sidebar Right'],['classic','Classic Left'],['classic-r','Classic Right'],['minimal','Minimal Left'],['minimal-c','Minimal Center'],['band','Colour Band'],['elegant','Elegant']];
 let cvData={exp:[{a:'',b:'',c:'',d:'',e:''}],edu:[{a:'',b:'',c:'',d:''}],skill:[{a:'',b:4}],lang:[{a:'Bangla',b:'Native'},{a:'English',b:'Fluent'}]};
 const CV_FIELDS={
  exp:[['a','Job title','General Manager'],['b','Company','Marks Avenue'],['c','Start','Mar 2026'],['d','End','Present'],['e','Description','Ki kaj korten, ki result esheche...']],
  edu:[['a','Degree','BA in Journalism'],['b','Institution','ADUST'],['c','Start','2024'],['d','End','2028']],
  skill:[['a','Skill','Video Editing']],
  lang:[['a','Language','Bangla'],['b','Level','Native / Fluent / Basic']]};
+
+function tplThumb(id){const C=cvColor;const bar=(l,t,w,h,bg,r)=>'<i style="left:'+l+'%;top:'+t+'%;width:'+w+'%;height:'+h+'%;background:'+bg+';border-radius:'+(r||2)+'px"></i>';
+ const lines=bar(10,58,80,4,'#d7dee4')+bar(10,68,65,4,'#d7dee4')+bar(10,78,72,4,'#d7dee4');
+ if(id==='curve')return bar(0,0,100,42,C,'0 0 50% 50%')+bar(42,10,16,22,'#fff','50%')+lines;
+ if(id==='curve-left')return bar(0,0,100,42,C,'0 0 50% 50%')+bar(8,10,16,22,'#fff','50%')+bar(32,16,44,6,'#fff')+lines;
+ if(id==='sidebar')return bar(0,0,34,100,C)+bar(8,10,18,24,'#fff','50%')+bar(44,14,46,6,'#9fb3c0')+bar(44,30,46,4,'#d7dee4')+bar(44,42,38,4,'#d7dee4');
+ if(id==='sidebar-r')return bar(66,0,34,100,C)+bar(74,10,18,24,'#fff','50%')+bar(10,14,46,6,'#9fb3c0')+bar(10,30,46,4,'#d7dee4')+bar(10,42,38,4,'#d7dee4');
+ if(id==='classic')return bar(8,10,18,24,C,'50%')+bar(34,14,48,7,C)+bar(0,44,100,3,C)+lines;
+ if(id==='classic-r')return bar(74,10,18,24,C,'50%')+bar(18,14,48,7,C)+bar(0,44,100,3,C)+lines;
+ if(id==='minimal')return bar(10,12,52,8,'#33404d')+bar(10,28,34,5,C)+lines;
+ if(id==='minimal-c')return bar(42,8,16,22,C,'50%')+bar(24,38,52,7,'#33404d')+lines;
+ if(id==='band')return bar(0,8,100,30,C)+bar(8,14,16,20,'#fff','50%')+bar(32,18,44,6,'#fff')+lines;
+ return bar(42,8,16,22,C,'50%')+bar(20,38,60,7,'#33404d')+bar(40,50,20,3,C)+lines;}
 function cvInit(){const sw=$('c_sw'),tp=$('c_tpl');if(!sw||sw.children.length)return;
  CV_COLORS.forEach(c=>{const d=document.createElement('div');d.className='sw'+(c===cvColor?' on':'');
   d.style.background=c;d.onclick=()=>{cvColor=c;sw.querySelectorAll('.sw').forEach(e=>e.classList.remove('on'));d.classList.add('on');cvRender();};
   sw.appendChild(d);});
- CV_TPLS.forEach(([id,name])=>{const b=document.createElement('button');b.className='tplbtn'+(id===cvTpl?' on':'');
-  b.textContent=name;b.onclick=()=>{cvTpl=id;tp.querySelectorAll('.tplbtn').forEach(e=>e.classList.remove('on'));b.classList.add('on');cvRender();};
+ CV_TPLS.forEach(([id,name])=>{const b=document.createElement('div');b.className='tplcard'+(id===cvTpl?' on':'');
+  b.innerHTML='<div class="tplthumb">'+tplThumb(id)+'</div>'+name;
+  b.onclick=()=>{cvTpl=id;tp.querySelectorAll('.tplcard').forEach(e=>e.classList.remove('on'));b.classList.add('on');cvRender();};
   tp.appendChild(b);});
+ [['center','Majhe'],['left','Baame'],['right','Daane']].forEach(([id,name])=>{
+  const b=document.createElement('button');b.className='tplbtn'+(id===cvPos?' on':'');b.textContent=name;
+  b.onclick=()=>{cvPos=id;$('c_pos').querySelectorAll('.tplbtn').forEach(e=>e.classList.remove('on'));b.classList.add('on');cvRender();};
+  $('c_pos').appendChild(b);});
+ [['round','Gol'],['square','Chouko']].forEach(([id,name])=>{
+  const b=document.createElement('button');b.className='tplbtn'+(id===cvShape?' on':'');b.textContent=name;
+  b.onclick=()=>{cvShape=id;$('c_shape').querySelectorAll('.tplbtn').forEach(e=>e.classList.remove('on'));b.classList.add('on');cvRender();};
+  $('c_shape').appendChild(b);});
  ['exp','edu','skill','lang'].forEach(cvList);cvRender();}
 function cvList(kind){const box=$('c_'+kind+'list');if(!box)return;box.innerHTML='';
  cvData[kind].forEach((it,i)=>{const d=document.createElement('div');d.className='cventry';
@@ -407,26 +449,34 @@ function cvRender(){const p=$('printarea');if(!p)return;const C=cvColor;
  const name=(esc($('c_first').value)+' '+esc($('c_last').value)).trim()||'Your Name';
  const role=esc($('c_title').value||'Desired job position');
  const photo=cvPhotoUrl?'<img class="cvface" src="'+cvPhotoUrl+'">':'';
- if(cvTpl==='sidebar'){const s=cvSections(true);
-  p.innerHTML='<div class="cvside-wrap"><aside style="background:'+C+'">'+photo+
-   '<h3>'+name+'</h3><div class="role">'+role+'</div>'+
-   (s.contact?'<h5>Contact</h5>'+s.contact:'')+
-   (s.skills?'<h5>Skills</h5>'+s.skills:'')+(s.langs?'<h5>Languages</h5>'+s.langs:'')+
-   '</aside><div class="cvmain">'+(s.main||'<p class="cvempty">Baam side-e tottho likhun, ekhane live CV dekhabe.</p>')+'</div></div>';return;}
- const s=cvSections(false);
+ const shapeCls=cvShape==='square'?' square':'';
+ const face=cvPhotoUrl?'<img class="cvface'+shapeCls+'" src="'+cvPhotoUrl+'">':'';
  const contact=[$('c_email').value,$('c_phone').value,$('c_addr').value,$('c_web').value].filter(Boolean).map(esc).join(' · ');
+ if(cvTpl==='sidebar'||cvTpl==='sidebar-r'){const sd=cvSections(true);
+  const aside='<aside style="background:'+C+'">'+face+'<h3>'+name+'</h3><div class="role">'+role+'</div>'+
+   (sd.contact?'<h5>Contact</h5>'+sd.contact:'')+(sd.skills?'<h5>Skills</h5>'+sd.skills:'')+(sd.langs?'<h5>Languages</h5>'+sd.langs:'')+'</aside>';
+  const main='<div class="cvmain">'+(sd.main||'<p class="cvempty">Baam side-e tottho likhun, ekhane live CV dekhabe.</p>')+'</div>';
+  p.innerHTML='<div class="cvside-wrap"'+(cvTpl==='sidebar-r'?' style="grid-template-columns:1fr 250px"':'')+'>'+
+   (cvTpl==='sidebar-r'?main+aside:aside+main)+'</div>';return;}
+ const s=cvSections(false);
+ const body='<div class="cvbody">'+(s.main||'<p class="cvempty">Baam side-e tottho likhun, ekhane live CV dekhabe.</p>')+'</div>';
+ const align=cvPos==='left'?'left':cvPos==='right'?'right':'center';
  let head='';
- if(cvTpl==='curve')head='<div class="cvcurve" style="background:'+C+'">'+photo+'<h3>'+name+'</h3><div class="role">'+role+'</div>'+
+ if(cvTpl==='curve')head='<div class="cvcurve" style="background:'+C+';text-align:'+align+'">'+face+'<h3>'+name+'</h3><div class="role">'+role+'</div>'+
    (contact?'<div class="cvhead-contact">'+contact+'</div>':'')+'</div>';
- else if(cvTpl==='classic')head='<div class="cvclassic" style="border-color:'+C+'">'+photo+'<div><h3 style="color:'+C+'">'+name+'</h3><div class="role">'+role+'</div>'+
-   (contact?'<div class="meta">'+contact+'</div>':'')+'</div></div>';
- else head='<div class="cvminimal">'+photo+'<h3>'+name+'</h3><div class="role" style="color:'+C+'">'+role+'</div>'+
+ else if(cvTpl==='curve-left')head='<div style="background:'+C+';border-radius:0 0 50% 50%/0 0 46px 46px"><div class="cvhead-flex'+(cvPos==='right'?' right':'')+'">'+face+
+   '<div><h3>'+name+'</h3><div class="role">'+role+'</div>'+(contact?'<div class="cvhead-contact">'+contact+'</div>':'')+'</div></div><div style="height:26px"></div></div>';
+ else if(cvTpl==='band')head='<div class="cvtopbar" style="background:'+C+'"></div><div class="cvband'+(cvPos==='right'?' right':'')+'" style="background:'+C+'">'+face+
+   '<div style="flex:1"><h3>'+name+'</h3><div class="role">'+role+'</div>'+(contact?'<div class="cvhead-contact">'+contact+'</div>':'')+'</div></div>';
+ else if(cvTpl==='elegant')head='<div class="cvelegant">'+face+'<h3>'+name+'</h3><div class="role" style="color:'+C+'">'+role+'</div>'+
+   '<div class="rule" style="background:'+C+'"></div>'+(contact?'<div class="meta">'+contact+'</div>':'')+'</div>';
+ else if(cvTpl==='classic'||cvTpl==='classic-r'){const right=cvTpl==='classic-r'||cvPos==='right';
+  head='<div class="cvclassic" style="border-color:'+C+(right?';flex-direction:row-reverse;text-align:right':'')+'">'+face+
+   '<div style="flex:1"><h3 style="color:'+C+'">'+name+'</h3><div class="role">'+role+'</div>'+
+   (contact?'<div class="meta">'+contact+'</div>':'')+'</div></div>';}
+ else head='<div class="cvminimal" style="text-align:'+(cvTpl==='minimal-c'?'center':align)+'">'+face+'<h3>'+name+'</h3><div class="role" style="color:'+C+'">'+role+'</div>'+
    (contact?'<div class="meta">'+contact+'</div>':'')+'</div>';
- p.innerHTML=head+'<div class="cvbody">'+(s.main||'<p class="cvempty">Baam side-e tottho likhun, ekhane live CV dekhabe.</p>')+'</div>';}
-
-function printPreview(id){const src=$(id);const root=$('printroot');
- root.innerHTML='';const clone=src.cloneNode(true);clone.removeAttribute('id');
- root.appendChild(clone);window.print();}
+ p.innerHTML=head+body;}
 function cvPrint(){cvRender();printPreview('printarea');}
 function loadImg(file,cb){const img=new Image();img.onload=()=>cb(img);img.src=URL.createObjectURL(file);}
 function dlCanvas(cv,box,name){box.innerHTML='';cv.className='prev';box.appendChild(cv);
